@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheda clinica di monitoraggio dei fattori scatenanti</title>
+<style>
+  :root {
+    --blu: #135db5;
+    --inchiostro: #192f47;
+    --secondario: #425970;
+    --oro: #bd9c55;
+    --filetto: #d4bd88;
+    --chiaro: #eef6fc;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9eff5; color: var(--inchiostro); font: 15px/1.42 Arial, sans-serif; }
+  .strumenti { display: flex; justify-content: center; padding: 14px; }
+  button { color: white; background: var(--blu); border: 0; border-radius: 4px; padding: 10px 18px; font: inherit; cursor: pointer; }
+  .pagina {
+    background: white; position: relative; display: flex; flex-direction: column;
+    max-width: 194mm; margin: 0 auto 18px; isolation: isolate;
+  }
+  .testata {
+    background: var(--blu); color: white; border-bottom: 1mm solid var(--oro);
+    padding: 7mm 7mm 6mm; position: relative; overflow: hidden;
+  }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2, h3 { font-family: Georgia, serif; }
+  h1 { position: relative; font-size: clamp(26px, 5vw, 36px); font-weight: normal; line-height: 1.13; }
+  h2 { color: var(--blu); font-size: 24px; font-weight: normal; line-height: 1.2; }
+  .titolo-doppio span { display: block; font-size: .65em; margin-top: 2mm; }
+  .ramo-alto, .ramo-basso { position: absolute; pointer-events: none; color: #9bd1f1; }
+  .ramo-alto { width: 36mm; height: 31mm; right: -4mm; top: -5mm; opacity: .55; }
+  .ramo-basso { width: 42mm; height: 38mm; right: 0; bottom: 6mm; opacity: .42; z-index: -1; }
+  .contenuto { padding: 6mm 5mm; }
+  .istruzione { margin: 0 0 4mm; color: var(--secondario); }
+  .piè {
+    margin: auto 5mm 0; border-top: .25mm solid var(--oro);
+    padding: 2.5mm 0 3mm; color: var(--secondario); font-size: 11px;
+  }
+  .copertina .testata { padding-block: 12mm; }
+  .copertina h1 { max-width: 155mm; }
+  .sovratitolo { font-size: 12px; font-weight: bold; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 4mm; }
+  .introduzione { border-left: .8mm solid var(--oro); margin: 4mm 0 9mm; padding-left: 4mm; max-width: 145mm; }
+  .introduzione h2 { margin-bottom: 2mm; }
+  .introduzione p + p { margin-top: 2.5mm; }
+  .passi { list-style: none; counter-reset: passi; margin: 3mm 0 0; padding: 0; border-top: .25mm solid var(--filetto); }
+  .passi li { counter-increment: passi; position: relative; padding: 4mm 2mm 4mm 13mm; border-bottom: .25mm solid var(--filetto); }
+  .passi li::before {
+    content: counter(passi); position: absolute; left: 1mm; top: 4mm; width: 8mm; height: 8mm; display: grid;
+    place-items: center; border: .25mm solid var(--oro); border-radius: 50%; color: var(--blu); font: 17px Georgia, serif;
+  }
+  .passi h3 { font-size: 17px; margin-bottom: .8mm; color: var(--blu); }
+  .dati { display: flex; flex-wrap: wrap; gap: 2mm 5mm; align-items: end; margin-bottom: 5mm; }
+  .dati label { display: flex; gap: 2mm; align-items: baseline; font-size: 13px; white-space: nowrap; }
+  .dati .nome { flex: 1 1 61mm; }
+  .dati input { flex: 1; width: 0; min-width: 25mm; border: 0; border-bottom: .25mm solid var(--oro); padding: 1.5mm 0; }
+  .settimana { display: flex; gap: 3mm; flex-wrap: wrap; }
+  .settimana input { width: 27mm; }
+  input, textarea { font: inherit; color: var(--inchiostro); }
+  input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--blu); outline-offset: -1px; background-color: var(--chiaro); }
+  button:focus-visible { color: var(--blu); }
+  .scorrimento { max-width: 100%; overflow-x: auto; }
+  table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  th, td { border: .25mm solid var(--filetto); }
+  thead th { background: var(--blu); color: white; font-size: 12px; padding: 2mm 1mm; line-height: 1.22; }
+  thead small { display: block; font-size: 1em; font-weight: normal; margin-top: 1mm; }
+  tbody th { font-size: 13px; text-align: left; padding: 1.4mm 2mm; font-weight: normal; }
+  tbody tr:nth-child(even) > * { background: #f6faff; }
+  td { vertical-align: top; padding: 0; }
+  textarea { display: block; width: 100%; height: 100%; resize: none; border: 0; background: transparent; padding: 1.5mm; }
+  .registro td { height: 24mm; }
+  .registro textarea { height: 24mm; }
+  .registro input, .valori input {
+    appearance: textfield; text-align: center; background: transparent; border: 0; padding: 1.5mm 0; width: 100%;
+  }
+  input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance: none; }
+  .grafico { display: block; width: 100%; height: auto; }
+  .valori { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1mm; margin: 1mm 0 4mm; }
+  .valori label { min-width: 0; text-align: center; font-size: 12px; }
+  .valori input { display: block; border: .25mm solid var(--filetto); min-height: 8mm; }
+  .grafico-titolo { margin-bottom: 2mm; font-size: 18px; }
+  .episodi td, .episodi textarea { height: 13mm; }
+  .punteggi td { vertical-align: middle; }
+  .scala-opzioni { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.3mm .3mm; padding: 2.5mm .6mm; }
+  .scala-opzioni label { display: flex; justify-content: center; align-items: center; gap: .8mm; min-height: 6mm; font-size: 12px; cursor: pointer; }
+  .segno {
+    appearance: none; position: relative; display: inline-grid; place-items: center; margin: 0;
+    width: 4mm; height: 4mm; border: .3mm solid #728ea9; background: white; flex: none;
+  }
+  .segno:checked { border-color: var(--blu); }
+  .segno:checked::after { content: ""; width: 2mm; height: 2mm; background: var(--blu); }
+  .cerchio, .cerchio::after { border-radius: 50%; }
+  .somatica td { text-align: center; vertical-align: middle; }
+  .somatica td label { display: grid; place-items: center; min-height: 9.5mm; cursor: pointer; }
+  .domande { margin: 2mm 0 6mm; padding-left: 8mm; }
+  .domande li { padding: 2.5mm 0 2.5mm 1mm; border-bottom: .25mm solid var(--filetto); }
+  .domande li::marker { color: var(--blu); font-weight: bold; }
+  .appunti { display: block; margin-bottom: 4mm; border: .25mm solid var(--filetto); }
+  .appunti > span:first-child { display: block; padding: 1.5mm 2.5mm; background: var(--blu); color: white; font-weight: bold; }
+  .appunti textarea {
+    padding: 0 2.5mm; line-height: 8mm; height: 64mm;
+    background: repeating-linear-gradient(to bottom, transparent 0 7.75mm, var(--filetto) 7.75mm 8mm);
+  }
+  .conclusione textarea { height: 32mm; }
+  .solo-stampa { display: none; }
+  @media screen and (min-width: 701px) {
+    .pagina { min-height: 255mm; }
+    .contenuto { padding-inline: 8mm; }
+    .piè { margin-inline: 8mm; }
+  }
+  @media screen and (max-width: 700px) {
+    .ramo-alto { opacity: .27; }
+    .registro, .registro tbody, .registro tr, .registro td { display: block; }
+    .registro colgroup, .registro thead { display: none; }
+    .registro tr { margin-bottom: 4mm; border: .25mm solid var(--filetto); }
+    .registro td { height: auto; border: 0; }
+    .registro td + td { border-top: .25mm solid var(--filetto); }
+    .registro td::before { content: attr(data-etichetta); display: block; padding: 1.2mm 1.5mm 0; font-size: 12px; font-weight: bold; color: var(--blu); }
+    .registro td:first-child { background-color: var(--chiaro); }
+    .registro textarea { height: 14mm; }
+    .registro input { width: 16mm; }
+    .punteggi { min-width: 165mm; }
+    .somatica { min-width: 115mm; }
+    .grafico { min-width: 112mm; }
+  }
+  @page { size: A4 portrait; margin: 8mm; }
+  @media print {
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    body { background: white; font-size: 11pt; }
+    .strumenti { display: none; }
+    .pagina { margin: 0; height: 280mm; max-width: none; break-after: page; }
+    .pagina:last-child { break-after: auto; }
+    .testata { padding-inline: 8mm; }
+    h1 { font-size: 25pt; }
+    .contenuto { padding: 6mm 8mm 0; }
+    .copertina .testata { padding-block: 16mm 14mm; }
+    .copertina h1 { font-size: 32pt; }
+    .copertina .contenuto { padding-top: 11mm; }
+    .copertina .passi li { padding-block: 5mm; }
+    .piè { margin-inline: 8mm; }
+    .scorrimento { overflow: visible; }
+    .valori { display: none; }
+    .grafico-titolo { margin-top: 4mm; }
+    .registro textarea, .episodi textarea, .appunti textarea { display: none; }
+    .solo-stampa {
+      display: block; white-space: pre-wrap; overflow-wrap: anywhere; padding: 1.5mm;
+      font-size: 9pt; line-height: 1.16; overflow: hidden;
+    }
+    .registro .solo-stampa { height: 23.5mm; }
+    .episodi .solo-stampa { height: 12.5mm; }
+    .appunti .solo-stampa {
+      height: 64mm; padding: 0 2.5mm; line-height: 8mm; font-size: 11pt;
+      background: repeating-linear-gradient(to bottom, transparent 0 7.75mm, var(--filetto) 7.75mm 8mm);
+    }
+    .conclusione .solo-stampa { height: 32mm; }
+    input::placeholder { color: transparent; }
+    input:focus-visible { outline: none; background: transparent; }
+  }
+</style>
+</head>
+<body>
+<div class="strumenti"><button type="button" id="stampa">Stampa la scheda</button></div>
+
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="ramo" viewBox="0 0 160 150">
+    <g fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M151 146C126 118 111 85 104 44M136 128C107 118 78 110 50 87M124 110C121 83 131 58 147 38M114 88C95 83 73 69 62 49M107 57C95 44 91 23 99 8"/>
+      <path d="M139 130Q102 132 78 114Q108 107 139 130ZM118 118Q89 123 64 105Q92 103 118 118ZM98 110Q65 108 50 87Q79 90 98 110ZM127 103Q128 78 152 69Q146 91 127 103ZM133 71Q129 51 147 38Q148 56 133 71ZM112 84Q83 80 70 58Q98 64 112 84ZM92 70Q71 69 62 49Q83 52 92 70ZM107 61Q105 36 120 20Q124 43 107 61ZM102 48Q86 33 99 8Q110 27 102 48Z"/>
+    </g>
+  </symbol>
+</svg>
+
+<main>
+  <section class="pagina copertina">
+    <header class="testata">
+      <p class="sovratitolo">Trauma Spiegato · Bonus 1</p>
+      <h1>Scheda clinica di monitoraggio dei fattori scatenanti</h1>
+    </header>
+    <div class="contenuto">
+      <div class="introduzione">
+        <h2>A cosa serve</h2>
+        <p>La scheda aiuta a raccogliere, tra una seduta e l’altra, esempi concreti di ciò che ha preceduto una reazione, di come si è manifestata nel corpo e di cosa è stato d’aiuto.</p>
+        <p><strong>Per il terapeuta.</strong> Consegna la scheda alla persona che segui prima della seduta e concorda con lei il periodo da osservare.</p>
+      </div>
+      <h2>Come usarla</h2>
+      <ol class="passi">
+        <li><h3>Annota un episodio</h3><p>Scrivi dove eri, che cosa è successo e che cosa hai notato nel corpo. Indica l’intensità della reazione e che cosa hai fatto.</p></li>
+        <li><h3>Fai il punto ogni giorno</h3><p>Segna sul grafico il livello di attivazione percepito, compila l’autovalutazione e indica le sensazioni che hai riconosciuto.</p></li>
+        <li><h3>Porta la scheda in seduta</h3><p>Scegli gli episodi che desideri condividere e riprendi con il terapeuta ciò che ti ha aiutato.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="pagina">
+    <header class="testata"><h1>Scheda di monitoraggio dei fattori scatenanti</h1></header>
+    <div class="contenuto">
+      <div class="dati">
+        <label class="nome">Nome <input type="text" autocomplete="off"></label>
+        <div class="settimana">
+          <label>Settimana dal <input type="text" autocomplete="off"></label>
+          <label>al <input type="text" autocomplete="off" aria-label="Settimana al"></label>
+        </div>
+      </div>
+      <p class="istruzione">Usa una riga per episodio. Per l’intensità, 0 indica nessuna reazione e 10 la reazione più intensa per te.</p>
+      <table class="registro">
+        <colgroup><col style="width:13%"><col style="width:13%"><col style="width:22%"><col style="width:15%"><col style="width:9%"><col style="width:14%"><col style="width:14%"></colgroup>
+        <thead><tr>
+          <th scope="col">Giorno e ora</th><th scope="col">Dove ero / con chi</th>
+          <th scope="col">Fattore scatenante <small>(cosa ho visto, sentito, pensato)</small></th>
+          <th scope="col">Reazione del corpo</th><th scope="col">Intensità 0-10</th>
+          <th scope="col">Cosa ho fatto</th><th scope="col">Cosa mi ha aiutato</th>
+        </tr></thead>
+        <tbody id="registro"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pagina">
+    <header class="testata"><h1 class="titolo-doppio">Finestra di tolleranza <span>— grafico settimanale</span></h1></header>
+    <div class="contenuto">
+      <p class="istruzione">Segna un punto per ogni giorno, da 0 (attivazione minima) a 10 (attivazione massima). Le fasce sono indicative. Annota sotto che cosa ricordi dei giorni che vuoi riprendere in seduta.</p>
+      <div class="scorrimento"><svg class="grafico" id="grafico" viewBox="0 0 670 326" role="img" aria-label="Livello di attivazione da 0 a 10, da lunedì a domenica"></svg></div>
+      <div class="valori" id="valori" aria-label="Valori del grafico"></div>
+      <h2 class="grafico-titolo">Episodi da riprendere</h2>
+      <table class="episodi">
+        <thead><tr><th scope="col">Descrizione</th><th scope="col">Fattore scatenante</th></tr></thead>
+        <tbody id="episodi"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pagina">
+    <header class="testata"><h1 class="titolo-doppio">Finestra di tolleranza <span>— autovalutazione giornaliera</span></h1></header>
+    <div class="contenuto">
+      <p class="istruzione">Per ogni voce e ogni giorno, scegli una casella da 0 a 6. Per attivazione e tensione, 0 indica il livello minimo e 6 il massimo. Per sonno, radicamento e regolazione, 0 indica il livello più basso e 6 il migliore per te.</p>
+      <div class="scorrimento">
+        <table class="punteggi">
+          <colgroup><col style="width:20%"><col span="7"></colgroup>
+          <thead id="giorni-punteggi"></thead>
+          <tbody id="punteggi"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pagina">
+    <header class="testata"><h1>Checklist somatica</h1></header>
+    <div class="contenuto">
+      <p class="istruzione">Cerchia o seleziona le sensazioni che hai notato. Puoi segnarne più di una nello stesso giorno.</p>
+      <div class="scorrimento">
+        <table class="somatica">
+          <colgroup><col style="width:38%"><col span="7"></colgroup>
+          <thead id="giorni-somatica"></thead>
+          <tbody id="somatica"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="pagina">
+    <header class="testata"><h1 class="titolo-doppio">Per il terapeuta <span>— come leggere la scheda</span></h1></header>
+    <div class="contenuto">
+      <p class="istruzione">Parti da un episodio che la persona desidera condividere e ricostruitelo insieme.</p>
+      <ol class="domande">
+        <li>Che cosa è successo subito prima della reazione?</li>
+        <li>Qual è stato il primo segnale che la persona ha riconosciuto nel corpo?</li>
+        <li>Ci sono situazioni simili in cui la reazione è stata diversa? Che cosa cambiava?</li>
+        <li>Che cosa ha fatto la persona e che cosa l’ha aiutata, anche solo in parte?</li>
+        <li>Che cosa possiamo concordare di osservare o provare prima della prossima seduta?</li>
+      </ol>
+      <label class="appunti"><span>Note</span><textarea rows="8"></textarea><span class="solo-stampa" aria-hidden="true"></span></label>
+      <label class="appunti conclusione"><span>Conclusione</span><textarea rows="4"></textarea><span class="solo-stampa" aria-hidden="true"></span></label>
+    </div>
+  </section>
+</main>
+
+<script>
+  const giorni = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+  const giorniInteri = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+  const serie = (lunghezza, elemento) => Array.from({ length: lunghezza }, (_, indice) => elemento(indice)).join('');
+  const ramo = posizione => '<svg class="ramo-' + posizione + '" aria-hidden="true"><use href="#ramo"></use></svg>';
+  document.querySelectorAll('.pagina').forEach(pagina => {
+    pagina.querySelector('header').insertAdjacentHTML('afterbegin', ramo('alto'));
+    pagina.insertAdjacentHTML('beforeend', ramo('basso') + '<footer class="piè">Trauma Spiegato · Bonus 1 · Uso clinico consentito</footer>');
+  });
+
+  function campoTesto(etichetta) {
+    return '<textarea rows="2" aria-label="' + etichetta + '"></textarea><div class="solo-stampa" aria-hidden="true"></div>';
+  }
+
+  const intestazioni = Array.from(document.querySelectorAll('.registro thead th'), cella => cella.textContent.trim());
+  document.querySelector('#registro').innerHTML = serie(7, riga => '<tr>' + intestazioni.map((voce, colonna) => {
+    const etichetta = voce + ', episodio ' + (riga + 1);
+    const campo = colonna === 4
+      ? '<input type="number" min="0" max="10" step="1" inputmode="numeric" aria-label="' + etichetta + '">'
+      : campoTesto(etichetta);
+    return '<td data-etichetta="' + voce + '">' + campo + '</td>';
+  }).join('') + '</tr>');
+
+  document.querySelector('#episodi').innerHTML = serie(6, riga => '<tr>' +
+    ['Descrizione', 'Fattore scatenante'].map(voce => '<td>' + campoTesto(voce + ', episodio ' + (riga + 1)) + '</td>').join('') + '</tr>');
+
+  function intestazioneGiorni(id, voce) {
+    document.querySelector(id).innerHTML = '<tr><th scope="col">' + voce + '</th>' +
+      giorni.map((giorno, indice) => '<th scope="col" aria-label="' + giorniInteri[indice] + '">' + giorno + '</th>').join('') + '</tr>';
+  }
+
+  intestazioneGiorni('#giorni-punteggi', 'Voce');
+  const voci = ['Attivazione', 'Tensione corporea', 'Sonno', 'Radicamento', 'Regolazione'];
+  document.querySelector('#punteggi').innerHTML = voci.map((voce, riga) => '<tr><th scope="row">' + voce + '</th>' +
+    giorniInteri.map((giorno, colonna) => '<td><div class="scala-opzioni" role="radiogroup" aria-label="' + voce + ', ' + giorno + '">' +
+      serie(7, valore => '<label><input class="segno" type="radio" name="voce-' + riga + '-giorno-' + colonna +
+        '" value="' + valore + '"><span>' + valore + '</span></label>') + '</div></td>').join('') + '</tr>').join('');
+
+  intestazioneGiorni('#giorni-somatica', 'Sensazione');
+  const sensazioni = [
+    'Battito accelerato', 'Respiro corto', 'Nodo alla gola', 'Stomaco chiuso', 'Mascella serrata', 'Spalle tese',
+    'Mani fredde/sudate', 'Gambe pesanti', 'Tremori', 'Nausea', 'Vertigini', 'Calore al volto', 'Intorpidimento',
+    'Sentirsi lontani', 'Stanchezza improvvisa', 'Voglia di scappare'
+  ];
+  document.querySelector('#somatica').innerHTML = sensazioni.map(voce => '<tr><th scope="row">' + voce + '</th>' +
+    giorniInteri.map(giorno => '<td><label><input class="segno cerchio" type="checkbox" aria-label="' + voce + ', ' + giorno + '"></label></td>').join('') + '</tr>').join('');
+
+  const grafico = document.querySelector('#grafico');
+  const x = indice => 182 + indice * 77;
+  const y = valore => 292 - valore * 27;
+  const fasce = [
+    { nome: 'iperattivazione', alto: 10, basso: 7, colore: '#f6faff' },
+    { nome: 'finestra', alto: 7, basso: 3, colore: '#daedf9' },
+    { nome: 'ipoattivazione', alto: 3, basso: 0, colore: '#f6faff' }
+  ];
+  grafico.innerHTML = '<g font-family="Arial, sans-serif" font-size="14" fill="#192f47">' +
+    fasce.map(fascia => '<rect x="40" y="' + y(fascia.alto) + '" width="618" height="' +
+      (y(fascia.basso) - y(fascia.alto)) + '" fill="' + fascia.colore + '"/>' +
+      '<text x="51" y="' + (y((fascia.alto + fascia.basso) / 2) + 5) + '" font-weight="bold">' + fascia.nome + '</text>').join('') +
+    serie(11, valore => '<path d="M 144 ' + y(valore) + ' H 658" stroke="' + ([0, 3, 7, 10].includes(valore) ? '#bd9c55' : '#d4bd88') +
+      '" stroke-width="' + ([0, 3, 7, 10].includes(valore) ? '1.25' : '.65') + '"/>' +
+      '<text x="29" y="' + (y(valore) + 4.5) + '" text-anchor="end">' + valore + '</text>') +
+    giorni.map((giorno, indice) => '<path d="M ' + x(indice) + ' 22 V 292" stroke="#d4bd88" stroke-width=".65" stroke-dasharray="3 4"/>' +
+      '<text x="' + x(indice) + '" y="316" text-anchor="middle" font-weight="bold">' + giorno + '</text>').join('') +
+    '<rect x="40" y="22" width="618" height="270" fill="none" stroke="#bd9c55"/>' +
+    '<path d="M 40 103 H 144 M 40 211 H 144" stroke="#bd9c55"/><g id="andamento"></g></g>';
+
+  document.querySelector('#valori').innerHTML = giorni.map((giorno, indice) => '<label>' + giorno +
+    '<input type="number" min="0" max="10" step="1" inputmode="numeric" aria-label="Attivazione, ' + giorniInteri[indice] + '"></label>').join('');
+  const valori = Array.from(document.querySelectorAll('#valori input'));
+
+  function aggiornaGrafico() {
+    const punti = valori.map((input, indice) => input.value !== '' && input.validity.valid
+      ? { x: x(indice), y: y(input.valueAsNumber) }
+      : null);
+    const linee = punti.map((punto, indice) => {
+      const prima = punti[indice - 1];
+      return punto && prima ? '<path d="M ' + prima.x + ' ' + prima.y + ' L ' + punto.x + ' ' + punto.y + '"/>' : '';
+    });
+    const cerchi = punti.filter(Boolean).map(punto => '<circle cx="' + punto.x + '" cy="' + punto.y + '" r="4" fill="#135db5"/>');
+    document.querySelector('#andamento').innerHTML = '<g stroke="#135db5" stroke-width="2.5">' + linee.join('') + cerchi.join('') + '</g>';
+  }
+
+  document.querySelector('#valori').addEventListener('input', aggiornaGrafico);
+
+  window.addEventListener('beforeprint', () => {
+    aggiornaGrafico();
+    document.querySelectorAll('textarea').forEach(campo => {
+      const copia = campo.nextElementSibling;
+      copia.textContent = campo.value;
+      copia.style.fontSize = '';
+      if (copia.clientHeight === 0) return;
+      let dimensione = parseFloat(getComputedStyle(copia).fontSize);
+      while (copia.scrollHeight > copia.clientHeight && dimensione > 8) {
+        dimensione -= .5;
+        copia.style.fontSize = dimensione + 'px';
+      }
+    });
+  });
+  document.querySelector('#stampa').addEventListener('click', () => window.print());
+</script>
+</body>
+</html>
